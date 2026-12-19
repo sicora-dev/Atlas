@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env*
+*.log
+.datos/
+docs/diseno/capturas/*.png

@@ -1,0 +1,11 @@
+name: atlas
+version: "1.0.0"
+description: "Atlas, la memoria compartida del equipo: trae el contexto del proyecto en cada turno y guarda episodios, rastro y cierre de sesión. Convive con cualquier proveedor de memoria (no ocupa su sitio)."
+kind: standalone
+provides_tools: []
+provides_hooks:
+  - pre_llm_call
+  - post_llm_call
+  - subagent_stop
+  - post_compaction
+  - on_session_finalize

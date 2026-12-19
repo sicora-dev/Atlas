@@ -1,0 +1,61 @@
+# Atlas en Coolify (D11): la app, la base con pgvector y el servicio de significado (Ollama con bge-m3).
+# Sin proxy propio y sin puertos publicados: Coolify pone el dominio y el HTTPS al servicio «app» (puerto interno 3000).
+# Los servicios se llaman app, db y ollama (lo fija la prueba de aceptación E20); la base y los volúmenes, atlas (B6).
+# Variables: Coolify genera SERVICE_PASSWORD_POSTGRES; PUBLIC_ORIGIN es la dirección https pública de la app.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://atlas:${SERVICE_PASSWORD_POSTGRES}@db:5432/atlas
+      OLLAMA_URL: http://ollama:11434
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+      PORT: "3000"
+    expose:
+      - "3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/salud').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: atlas
+    volumes:
+      - atlas-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:0.40.21
+    restart: unless-stopped
+    # Arranca Ollama y descarga bge-m3:567m si no está (la primera vez, unos 1,2 GB). Etiqueta fijada: es la que pide la app
+    # (MODELO_BGE_M3 en src/dominio/significado.ts); en el registro de Ollama es el mismo manifiesto que `latest` hoy.
+    # Mientras tanto la app guarda y busca
+    # por palabras; lo pendiente se indexa en cuanto el modelo responde (D9).
+    entrypoint: ["/bin/sh", "-c", "ollama serve & until ollama list >/dev/null 2>&1; do sleep 1; done; ollama pull bge-m3:567m; wait"]
+    volumes:
+      - atlas-ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+volumes:
+  atlas-db:
+  atlas-ollama:

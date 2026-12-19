@@ -1,0 +1,22 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|resume|clear|compact", "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" session-start", "timeout": 10 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" user-prompt-submit", "timeout": 10 }] }
+    ],
+    "PreCompact": [
+      { "matcher": "manual|auto", "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" pre-compact", "timeout": 10 }] }
+    ],
+    "SubagentStop": [
+      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" subagent-stop", "timeout": 10 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" stop", "timeout": 10 }] }
+    ],
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node \"$HOME/.claude/atlas/atlas-gancho.mjs\" session-end", "timeout": 5 }] }
+    ]
+  }
+}

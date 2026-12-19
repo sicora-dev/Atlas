@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3.44 3.38 41.12 41.12">
+  <!-- Atlas · marca (la cuna), versión para tamaños pequeños. Fuente: docs/diseno/logo/construir_marca.py -->
+  <style>.t{fill:#161b23}.a{fill:#f5ba26}@media (prefers-color-scheme: dark){.t{fill:#ebeff4}.a{fill:#f6c343}}</style>
+  <path d="M7 44L13.96 44L18.64 25.29A14.23 14.23 0 0 0 29.36 25.29L34.04 44L41 44L34.04 16.17A10.83 10.83 0 0 1 13.96 16.17Z" class="t"/><circle cx="24" cy="12.11" r="8.23" class="a"/>
+</svg>
