@@ -18,6 +18,7 @@
   <img src="https://img.shields.io/badge/Node-26-339933.svg?logo=nodedotjs&logoColor=white" alt="Node 26">
   <img src="https://img.shields.io/badge/PostgreSQL-pgvector-4169E1.svg?logo=postgresql&logoColor=white" alt="PostgreSQL + pgvector">
   <img src="https://img.shields.io/badge/Ollama-bge--m3-000000.svg?logo=ollama&logoColor=white" alt="Ollama with bge-m3">
+  <a href="https://m8ven.ai/mcp/sicora-dev/atlas?s=readme"><img src="https://m8ven.ai/badge/mcp/sicora-dev/atlas" alt="M8ven Score"></a>
 </p>
 
 ## Contents
