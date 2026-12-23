@@ -16,6 +16,31 @@ export const ESCRITURA: ReadonlySet<string> = new Set<McpWriteTool>([
   'consolidation_propose', 'session_start', 'episode_save', 'trail_add', 'session_end',
 ])
 
+// Las herramientas operan dentro de Atlas. Las anotaciones describen efectos, no permisos.
+const LECTURA = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+const ADICION = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+const CAMBIO_UNICO = { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
+
+const ANOTACIONES = {
+  project_list: LECTURA,
+  project_resolve: LECTURA,
+  document_search: LECTURA,
+  document_get: ADICION, // Cada lectura añade un uso que influye en la activación.
+  graph_neighbors: LECTURA,
+  association_suggest: LECTURA,
+  context_get: LECTURA,
+  document_create: ADICION,
+  document_update: CAMBIO_UNICO, // Repetir la misma revision_id da CONFLICT sin volver a editar.
+  link_create: { ...ADICION, idempotentHint: true },
+  link_remove: CAMBIO_UNICO,
+  memory_mark_used: ADICION,
+  consolidation_propose: ADICION,
+  session_start: ADICION,
+  episode_save: { ...ADICION, destructiveHint: true }, // Puede reemplazar el episodio del mismo tema.
+  trail_add: ADICION,
+  session_end: { ...ADICION, destructiveHint: true }, // Cierra la sesión y añade el resumen en cada llamada.
+} satisfies Record<McpToolName, typeof LECTURA>
+
 /** Lo que necesita cada grupo de herramientas para una petición: la app, quién llama y si se está listando. */
 export interface PeticionMcp {
   ctx: Contexto
@@ -34,7 +59,8 @@ export function herramienta<E extends z.ZodObject>(
 ): void {
   const escribe = ESCRITURA.has(nombre)
   if (escribe && p.listar && !clavePermiteEscribir(p.actor)) return
-  servidor.registerTool(nombre, { description: CUANDO[nombre], inputSchema: esquema as z.ZodObject }, async (args: Record<string, unknown>) => {
+  const opciones = { description: CUANDO[nombre], inputSchema: esquema as z.ZodObject, annotations: ANOTACIONES[nombre] }
+  servidor.registerTool(nombre, opciones, async (args: Record<string, unknown>) => {
     try {
       // Clave de solo lectura: FORBIDDEN antes de mirar si algo existe (D13; E13).
       if (escribe && !clavePermiteEscribir(p.actor)) throw new ErrorApi('FORBIDDEN')

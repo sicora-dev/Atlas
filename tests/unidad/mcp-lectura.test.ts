@@ -37,6 +37,23 @@ describe('servidor MCP: conexión y lectura', () => {
     expect(cerrar.includes('session_end')).toBe(true)
   })
 
+  it('tools/list describe los efectos de las 17 herramientas con cuatro booleanos explícitos', async () => {
+    const clave = await claveDe(app, 'alba', ['atlas'], 'write')
+    const lista = (await rpc(app, clave, 'tools/list', {})).m.result.tools as Array<{ name: string; annotations: unknown }>
+    const lecturas = ['project_list', 'project_resolve', 'document_search', 'graph_neighbors', 'association_suggest', 'context_get']
+    const destructivas = ['document_update', 'link_remove', 'episode_save', 'session_end']
+    const idempotentes = [...lecturas, 'document_update', 'link_create', 'link_remove']
+    expect(new Set(lista.map((t) => t.name)).size).toBe(17)
+    for (const { name, annotations } of lista) {
+      expect(annotations, name).toMatchObject({
+        readOnlyHint: lecturas.includes(name),
+        destructiveHint: destructivas.includes(name),
+        idempotentHint: idempotentes.includes(name),
+        openWorldHint: false,
+      })
+    }
+  })
+
   it('B6: el servidor MCP se llama atlas y sus textos nombran el producto como Atlas, nunca «el cerebro» ni «company-brain»', async () => {
     const clave = await claveDe(app, 'alba', ['atlas'], 'write')
     const ini = (await rpc(app, clave, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'p', version: '1' } })).m.result
